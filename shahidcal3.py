@@ -1,10 +1,23 @@
-pip install Pillow
+# 🧮 All-Rounder Calculator with Custom Image UI
+# ------------------------------------------------------------
+# Features:
+# 1. Basic Operations: +, -, ×, ÷, Modulus
+# 2. Advanced Operations: Power, Square Root, Logarithm, Factorial
+# 3. Trigonometric Operations: sin, cos, tan
+# ------------------------------------------------------------
+
 import tkinter as tk
 from tkinter import ttk, messagebox
-from PIL import Image, ImageTk  # Required for image display
 import math
 
-# ---------- FUNCTIONALITY ----------
+# Try importing Pillow for image support (optional)
+try:
+    from PIL import Image, ImageTk
+    PIL_AVAILABLE = True
+except ImportError:
+    PIL_AVAILABLE = False
+
+# ---------- BASIC OPERATIONS ----------
 def perform_basic_operation(num1, num2, op):
     if op == "Add":
         return num1 + num2
@@ -21,6 +34,7 @@ def perform_basic_operation(num1, num2, op):
     else:
         raise ValueError("Invalid basic operation.")
 
+# ---------- ADVANCED OPERATIONS ----------
 def perform_advanced_operation(op, num1, num2=None):
     if op == "Power":
         return math.pow(num1, num2)
@@ -30,8 +44,8 @@ def perform_advanced_operation(op, num1, num2=None):
         return math.sqrt(num1)
     elif op == "Logarithm":
         if num1 <= 0:
-            raise ValueError("Logarithm undefined for numbers <= 0.")
-        return math.log10(num1)  # base-10 log
+            raise ValueError("Logarithm undefined for numbers ≤ 0.")
+        return math.log10(num1)
     elif op == "Factorial":
         if num1 < 0 or not float(num1).is_integer():
             raise ValueError("Factorial is only defined for non-negative integers.")
@@ -39,6 +53,7 @@ def perform_advanced_operation(op, num1, num2=None):
     else:
         raise ValueError("Invalid advanced operation.")
 
+# ---------- TRIGONOMETRIC OPERATIONS ----------
 def perform_trig_operation(op, angle_deg):
     radians = math.radians(angle_deg)
     if op == "sin":
@@ -52,7 +67,7 @@ def perform_trig_operation(op, angle_deg):
     else:
         raise ValueError("Invalid trigonometric operation.")
 
-# ---------- UI CALLBACK ----------
+# ---------- CALCULATE FUNCTION ----------
 def calculate():
     try:
         op_type = operation_type.get()
@@ -73,8 +88,8 @@ def calculate():
         elif op_type == "Trigonometric":
             result = perform_trig_operation(op.lower(), num1)
 
-        result_label.config(text=f"Result: {result}")
-    
+        result_label.config(text=f"Result: {result:.6f}")
+
     except ValueError as ve:
         messagebox.showerror("Input Error", str(ve))
     except ZeroDivisionError as zde:
@@ -82,66 +97,80 @@ def calculate():
     except Exception as e:
         messagebox.showerror("Error", str(e))
 
+# ---------- UPDATE OPERATIONS ----------
 def update_operations(*args):
     op_type = operation_type.get()
     if op_type == "Basic":
         operation['values'] = ["Add", "Subtract", "Multiply", "Divide", "Modulus"]
         entry2.configure(state='normal')
+
     elif op_type == "Advanced":
         operation['values'] = ["Power", "Square Root", "Logarithm", "Factorial"]
+        entry2.configure(state='normal')
+        op = operation.get()
         if op in ["Square Root", "Logarithm", "Factorial"]:
             entry2.delete(0, tk.END)
             entry2.configure(state='disabled')
-        else:
-            entry2.configure(state='normal')
+
     elif op_type == "Trigonometric":
         operation['values'] = ["sin", "cos", "tan"]
         entry2.delete(0, tk.END)
         entry2.configure(state='disabled')
 
-# ---------- UI SETUP ----------
+# ---------- GUI SETUP ----------
 root = tk.Tk()
-root.title("All-Rounder Calculator")
+root.title("Shahid's All-Rounder Calculator")
+root.geometry("520x640")
+root.resizable(False, False)
+root.configure(bg="#f8f9fa")
 
-# ---------- Load and Display Image ----------
-try:
-    img = Image.open("/mnt/data/Gemini_Generated_Image_vec9wfvec9wfvec9.png")
-    img = img.resize((500, 350), Image.Resampling.LANCZOS)  # Resize to fit window nicely
-    photo = ImageTk.PhotoImage(img)
+# ---------- DISPLAY IMAGE IN UI ----------
+# img = Image.open(r"C:\Users\Abcom\Downloads\Gemini_Generated_Image_p3fg8np3fg8np3fg.png")
+if PIL_AVAILABLE:
+    try:
+        img_path = (r"C:\Users\Abcom\Downloads\Gemini_Generated_Image_p3fg8np3fg8np3fg.png")
+        img = Image.open(img_path)
+        img = img.resize((480, 250), Image.Resampling.LANCZOS)
+        photo = ImageTk.PhotoImage(img)
+        img_label = tk.Label(root, image=photo, bg="#f8f9fa")
+        img_label.image = photo  # Don't remove this line!
+        img_label.pack(pady=10)
+    except Exception as e:
+        print("Image load failed:", e)
+        tk.Label(root, text="🧮 Shahid's All-Rounder Calculator", font=("Arial", 18, "bold"), bg="#f8f9fa").pack(pady=15)
+else:
+    tk.Label(root, text="🧮 Shahid's All-Rounder Calculator", font=("Arial", 18, "bold"), bg="#f8f9fa").pack(pady=15)
 
-    img_label = tk.Label(root, image=photo)
-    img_label.image = photo  # Keep reference to prevent garbage collection
-    img_label.grid(row=0, column=0, columnspan=2, pady=(10, 20))
-except Exception as e:
-    messagebox.showwarning("Image Load Failed", f"Could not load image:\n{e}")
+# ---------- WIDGETS ----------
+frame = ttk.Frame(root, padding=20)
+frame.pack()
 
-# ---------- Widgets ----------
-ttk.Label(root, text="Operation Type:").grid(row=1, column=0, padx=10, pady=5)
-operation_type = ttk.Combobox(root, values=["Basic", "Advanced", "Trigonometric"], state="readonly")
-operation_type.grid(row=1, column=1, padx=10, pady=5)
+ttk.Label(frame, text="Operation Type:").grid(row=0, column=0, padx=10, pady=5)
+operation_type = ttk.Combobox(frame, values=["Basic", "Advanced", "Trigonometric"], state="readonly")
+operation_type.grid(row=0, column=1, padx=10, pady=5)
 operation_type.set("Basic")
 operation_type.bind("<<ComboboxSelected>>", update_operations)
 
-ttk.Label(root, text="Operation:").grid(row=2, column=0, padx=10, pady=5)
-operation = ttk.Combobox(root, values=[], state="readonly")
-operation.grid(row=2, column=1, padx=10, pady=5)
+ttk.Label(frame, text="Operation:").grid(row=1, column=0, padx=10, pady=5)
+operation = ttk.Combobox(frame, values=[], state="readonly")
+operation.grid(row=1, column=1, padx=10, pady=5)
 
-ttk.Label(root, text="Input 1:").grid(row=3, column=0, padx=10, pady=5)
-entry1 = ttk.Entry(root)
-entry1.grid(row=3, column=1, padx=10, pady=5)
+ttk.Label(frame, text="Input 1:").grid(row=2, column=0, padx=10, pady=5)
+entry1 = ttk.Entry(frame)
+entry1.grid(row=2, column=1, padx=10, pady=5)
 
-ttk.Label(root, text="Input 2 (if needed):").grid(row=4, column=0, padx=10, pady=5)
-entry2 = ttk.Entry(root)
-entry2.grid(row=4, column=1, padx=10, pady=5)
+ttk.Label(frame, text="Input 2 (if needed):").grid(row=3, column=0, padx=10, pady=5)
+entry2 = ttk.Entry(frame)
+entry2.grid(row=3, column=1, padx=10, pady=5)
 
-calc_button = ttk.Button(root, text="Calculate", command=calculate)
-calc_button.grid(row=5, column=0, columnspan=2, padx=10, pady=15)
+calc_button = ttk.Button(frame, text="Calculate", command=calculate)
+calc_button.grid(row=4, column=0, columnspan=2, pady=15)
 
-result_label = ttk.Label(root, text="Result: ")
-result_label.grid(row=6, column=0, columnspan=2, padx=10, pady=10)
+result_label = ttk.Label(frame, text="Result: ", font=("Arial", 12, "bold"))
+result_label.grid(row=5, column=0, columnspan=2, pady=10)
 
 # Initialize dropdown values
 update_operations()
 
-# ---------- Launch ----------
+# ---------- START APP ----------
 root.mainloop()
